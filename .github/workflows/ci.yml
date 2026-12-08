@@ -67,7 +67,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: azure/setup-helm@v4
       - run: helm lint deploy/helm/travel-claim-agents
-      - run: helm template tca deploy/helm/travel-claim-agents --set azure.clientId=00000000-0000-0000-0000-000000000000 > /tmp/rendered.yaml && grep -q "kind: HorizontalPodAutoscaler" /tmp/rendered.yaml
+      - name: Chart renders, with the worker autoscaler
+        run: |
+          helm template tca deploy/helm/travel-claim-agents --set azure.clientId=00000000-0000-0000-0000-000000000000 > /tmp/rendered.yaml
+          grep -q "kind: HorizontalPodAutoscaler" /tmp/rendered.yaml
 
   web:
     runs-on: ubuntu-latest
