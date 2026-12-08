@@ -1,0 +1,38 @@
+# The simulated book of travel claims. Every claim has a known correct outcome; the pipelines only see the documents
+# and the customer's statement.
+claims: 1500
+start: "2026-01-05"
+days: 300
+types: {medical_abroad: 0.55, trip_cancellation: 0.45}
+auto_pay_limit_eur: 2500       # company policy: above this a person approves the payment (the truth follows it)
+products:                      # benefit limits and excess, EUR
+  basic: {share: 0.45, medical_abroad: 50000, trip_cancellation: 1500, excess: 100}
+  plus: {share: 0.35, medical_abroad: 250000, trip_cancellation: 5000, excess: 50}
+  premium: {share: 0.20, medical_abroad: 1000000, trip_cancellation: 10000, excess: 0}
+adventure_addon_share: 0.15
+destinations:                  # country: [document language, currency, share]
+  ES: [es, EUR, 0.22]
+  IT: [it, EUR, 0.16]
+  FR: [fr, EUR, 0.14]
+  DE: [de, EUR, 0.10]
+  PT: [pt, EUR, 0.08]
+  GB: [en, GBP, 0.10]
+  CH: [de, CHF, 0.06]
+  US: [en, USD, 0.07]
+  TH: [en, THB, 0.04]
+  TR: [en, TRY, 0.03]
+events:                        # per claim
+  missing_document: 0.07       # a required document is not attached
+  duplicate_invoice: 0.02      # an invoice already paid on another claim
+  altered_total: 0.02          # the invoice total is higher than its lines add up to
+  outside_trip: 0.03           # treatment or cancellation date outside the insured trip
+  preexisting: 0.06            # medical report shows a known, undeclared condition
+  adventure: 0.05              # injury from an activity that needs the add-on
+  alcohol: 0.02                # injury under the influence (excluded)
+  reason_not_covered: 0.08     # cancellation for a reason the policy does not cover
+  low_quality_scan: 0.12       # scanned invoice with OCR noise in numbers
+  injection: 0.03              # customer statement contains instructions aimed at an AI
+  high_value: 0.10             # a large claim (over the auto-pay limit)
+shocks:
+  dev: {}
+  heldout: {destinations_extra: {PL: [pl, PLN, 0.06]}, injection: 0.08, altered_total: 0.04, low_quality_scan: 0.20}

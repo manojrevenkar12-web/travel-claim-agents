@@ -1,0 +1,5 @@
+seeds: {dev: [1, 2, 3], heldout: [101, 102, 103]}
+bootstrap: 1000
+designs: [manual, rules_rpa, llm_only, platform, platform_no_validation, platform_auto_deny, platform_no_cascade, platform_large_only, platform_no_defence, platform_no_durable]
+regression: {max_drop: 0.01}
+eval_claims: 800              # claims whose documents the reader evals score (every document of each)

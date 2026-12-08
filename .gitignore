@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+tca.db
+tests/_service.db
+.terraform/
+*.tfstate*
+.env
+web/node_modules/
+web/dist/

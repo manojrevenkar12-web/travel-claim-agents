@@ -1,0 +1,31 @@
+:root {
+  --paper: #eef2f5;
+  --sheet: #ffffff;
+  --ink: #14213d;
+  --muted: #55607a;
+  --rule: #d3dae3;
+  --airmail: #2c5aa0;
+  --settled: #23745a;
+  --settled-soft: #ddefe7;
+  --stamp: #b3261e;
+  --stamp-soft: #f6dedb;
+  --hold: #8a5a10;
+  --hold-soft: #f5ead6;
+  --font: "Public Sans Variable", system-ui, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.25rem;
+  --step-4: 3rem;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  --s7: 64px;
+  --radius-sheet: 3px;
+  --radius-chip: 999px;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+}

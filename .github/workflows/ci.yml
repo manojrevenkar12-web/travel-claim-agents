@@ -1,0 +1,81 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  PYDANTIC_AI_NO_BANNER: "1"
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.13" }
+      - run: uv sync --all-extras --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pyright
+      - name: Tests, including the Temporal workflow on the time-skipping test server
+        run: uv run pytest -q -rs
+      - name: Temporal tests ran here (they only skip where the test server cannot be downloaded)
+        run: "! uv run pytest -q -rs tests/test_workflow.py | grep -q SKIPPED"
+      - name: README is generated from results, not hand-edited
+        run: uv run tca readme && git diff --exit-code README.md web/public/data
+      - name: The regression gate blocks the model upgrade that regresses Portuguese
+        run: "! uv run tca eval --candidate-model small_next"
+      - name: Held-out refuses a second run once it has run
+        run: if [ -f results/heldout.lock ]; then ! uv run tca heldout; fi
+
+  reproduce-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.13" }
+      - run: uv sync --frozen
+      - name: Dev study reproduces its summary hash
+        run: |
+          want=$(python3 -c "import json; print(json.load(open('results/dev.json'))['hash'])")
+          got=$(uv run tca dev 2>/dev/null | awk '{print $3}')
+          echo "want $want got $got"; test "$want" = "$got"
+
+  service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose stack runs claims through Temporal, Postgres and the API
+        run: |
+          docker compose up -d --build temporal db worker api
+          for i in $(seq 1 60); do curl -sf localhost:8000/healthz && break; sleep 2; done
+          python3 tools/ci_claims.py
+          docker compose logs api | grep -q '"name": "claim.prepare"'
+          ! docker compose logs api worker | grep -qi "insured=Example"
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra/terraform init -backend=false && terraform -chdir=infra/terraform validate
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint deploy/helm/travel-claim-agents
+      - run: helm template tca deploy/helm/travel-claim-agents --set azure.clientId=00000000-0000-0000-0000-000000000000 > /tmp/rendered.yaml && grep -q "kind: HorizontalPodAutoscaler" /tmp/rendered.yaml
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

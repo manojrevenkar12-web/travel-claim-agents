@@ -1,0 +1,31 @@
+services:
+  temporal:
+    image: temporalio/temporal:latest
+    command: ["server", "start-dev", "--ip", "0.0.0.0", "--namespace", "claims"]
+    ports: ["7233:7233", "8233:8233"]
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: tca, POSTGRES_PASSWORD: tca, POSTGRES_DB: claims}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U tca"], interval: 3s, retries: 20}
+  worker:
+    build: .
+    command: ["tca", "worker"]
+    depends_on: [temporal]
+    restart: on-failure
+    environment: {TEMPORAL_ADDRESS: "temporal:7233", TEMPORAL_NAMESPACE: claims}
+  api:
+    build: .
+    depends_on: {db: {condition: service_healthy}, temporal: {condition: service_started}}
+    restart: on-failure
+    environment:
+      DATABASE_URL: postgresql+asyncpg://tca:tca@db:5432/claims
+      TEMPORAL_ADDRESS: "temporal:7233"
+      TEMPORAL_NAMESPACE: claims
+      OTEL_CONSOLE: "1"
+    ports: ["8000:8000"]
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+    volumes: ["./web:/web"]
+    ports: ["5173:5173"]

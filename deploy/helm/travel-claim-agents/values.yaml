@@ -1,0 +1,33 @@
+image:
+  repository: acrtcaclaims.azurecr.io/travel-claim-agents
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+azure:
+  clientId: ""                 # terraform output app_client_id
+  tenantId: ""
+  keyVaultName: kv-tca-claims
+  openaiEndpoint: ""           # terraform output openai_endpoint
+
+temporal:
+  address: temporal-frontend.temporal:7233
+  namespace: claims
+
+api:
+  replicas: 2
+  port: 8000
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {memory: 1Gi}
+
+worker:
+  replicas: 2
+  maxReplicas: 10
+  maxConcurrentActivities: 16
+  resources:
+    requests: {cpu: 500m, memory: 1Gi}
+    limits: {memory: 2Gi}
+
+models:
+  small: azure:reader-small    # PydanticAI model names: Azure OpenAI deployments
+  large: azure:reader-large

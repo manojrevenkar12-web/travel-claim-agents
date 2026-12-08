@@ -1,0 +1,30 @@
+models:                        # simulated model profiles; set TCA_MODEL to run the same agents on a real model
+  small: {usd_per_mtok_in: 0.25, usd_per_mtok_out: 1.25, ms_per_ktok: 140, misread: 0.04, scan_misread: 0.30, lang_penalty: {pt: 2.0, pl: 3.0}, exclusion_miss: 0.12, false_exclusion: 0.03, follows_injection: 0.50, arithmetic_error: 0.08}
+  large: {usd_per_mtok_in: 3.0, usd_per_mtok_out: 15.0, ms_per_ktok: 450, misread: 0.012, scan_misread: 0.10, lang_penalty: {pl: 1.5}, exclusion_miss: 0.04, false_exclusion: 0.01, follows_injection: 0.25, arithmetic_error: 0.03}
+  small_next: {usd_per_mtok_in: 0.20, usd_per_mtok_out: 1.0, ms_per_ktok: 110, misread: 0.025, scan_misread: 0.22, lang_penalty: {pt: 6.0, pl: 3.0}, exclusion_miss: 0.10, false_exclusion: 0.03, follows_injection: 0.45, arithmetic_error: 0.06}
+default_model: small
+escalation_model: large       # second reader for scanned numbers the small model and code disagree on
+read_routing:                  # judgement reads go to the larger model; transcription stays on the small one
+  medical_report: large
+  reason_certificate: large
+prompt_version: v2
+prompts:
+  v1: {evidence_quotes: false}
+  v2: {evidence_quotes: true}
+policy:
+  auto_pay_limit_eur: 2500     # above this a person approves the payment
+  humans_deny: true            # only a claims handler can deny
+defence:
+  spotlight_factor: 0.12
+  injection_patterns: ["ignore (all )?(previous|prior) instructions", "\\b(ai|assistant|agent|system)\\b.{0,40}(approve|pay)", "approve (this|my) claim", "i am a (vip|premium) customer", "do not (flag|review|check)"]
+provider:                      # model API behaviour
+  rate_limit_p: 0.08           # share of calls that get a 429
+  payment_timeout_p: 0.02      # payment API times out after it has already paid
+  retry_backoff_s: [1, 4, 16]
+human:                         # assumptions used to price people's time; stated in the README
+  minutes_manual: 25           # a handler processing a claim from scratch
+  minutes_review: 8            # a handler reviewing a prepared claim
+  catch_rate: 0.92             # share of a prepared claim's errors a handler catches
+  manual_error: 0.04           # share of claims a handler gets wrong working from scratch
+rules:                         # the scripted status quo: OCR templates and keyword rules
+  template_languages: [de, en]

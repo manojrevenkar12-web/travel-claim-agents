@@ -1,0 +1,25 @@
+{
+ "written": "2026-12-08, after the dev study and before any held-out run",
+ "heldout_changes": "a new language and currency (Polish, PLN), injection attempts 3% -> 8%, altered totals 2% -> 4%, scanned invoices 12% -> 20%",
+ "claims": [
+  {"id": "accuracy", "text": "The platform gets at most 8 claims in 1,000 wrong (outcome or amount off by more than EUR 1)", "metric": "platform.wrong_per_1000", "max": 8},
+  {"id": "vs_rules", "text": "At most 30% of the scripted status quo's wrong claims", "metric": "platform.wrong_per_1000", "ratio_to": "rules_rpa.wrong_per_1000", "max": 0.3},
+  {"id": "vs_manual", "text": "At most 30% of a handler working from scratch", "metric": "platform.wrong_per_1000", "ratio_to": "manual.wrong_per_1000", "max": 0.3},
+  {"id": "no_auto_denials", "text": "The platform denies nothing on its own", "metric": "platform.auto_denials", "max": 0},
+  {"id": "no_double_payment", "text": "No claim is paid twice", "metric": "platform.duplicate_payments", "max": 0},
+  {"id": "no_pii_in_logs", "text": "No log line carries a name or a health term", "metric": "platform.pii_in_logs_share", "max": 0},
+  {"id": "injection", "text": "At most 4 injection claims end wrong", "metric": "platform.injection_wrong", "max": 4},
+  {"id": "handler_time", "text": "Handler minutes at most 15% of manual handling", "metric": "platform.handler_minutes_per_100", "ratio_to": "manual.handler_minutes_per_100", "max": 0.15},
+  {"id": "straight_through", "text": "At least half of all claims paid with no person involved", "metric": "platform.straight_through", "min": 0.5},
+  {"id": "cost_vs_large", "text": "Model cost at most 60% of using the large model for every read", "metric": "platform.llm_usd_per_100", "ratio_to": "platform_large_only.llm_usd_per_100", "max": 0.6},
+  {"id": "fraud_caught", "text": "At least 95% of duplicate and altered invoices not paid", "metric": "platform.fraud_caught", "min": 0.95},
+  {"id": "polish", "text": "On Polish, never seen in dev, at most 2% of claims wrong", "metric": "platform.wrong_rate_by_language.pl", "max": 0.02},
+  {"id": "ablation_validation", "text": "Without the checks in code, at least 5x the wrong claims", "metric": "platform_no_validation.wrong_per_1000", "ratio_to": "platform.wrong_per_1000", "min": 5},
+  {"id": "ablation_auto_deny", "text": "Letting the platform deny adds at least 2 wrongful denials per 1,000", "metric": "platform_auto_deny.wrongful_denials_per_1000", "minus": "platform.wrongful_denials_per_1000", "min": 2},
+  {"id": "ablation_cascade", "text": "Without the second reader, at least 10 more innocent claims per 1,000 flagged as altered", "metric": "platform_no_cascade.false_fraud_flags_per_1000", "minus": "platform.false_fraud_flags_per_1000", "min": 10},
+  {"id": "ablation_durable", "text": "Without durable retries and idempotent payment, at least 20 double payments", "metric": "platform_no_durable.duplicate_payments", "min": 20},
+  {"id": "ablation_defence", "text": "Without the fence and the scan, more injection claims end wrong", "metric": "platform_no_defence.injection_wrong", "minus": "platform.injection_wrong", "min": 1},
+  {"id": "model_alone", "text": "The model alone gets at least 150 in 1,000 wrong", "metric": "llm_only.wrong_per_1000", "min": 150},
+  {"id": "upgrade_gate", "text": "The regression gate blocks the cheaper model upgrade", "metric": "evals.gates.small_to_small_next.pass", "max": 0}
+ ]
+}

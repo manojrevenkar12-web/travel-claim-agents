@@ -1,0 +1,6 @@
+apiVersion: v2
+name: travel-claim-agents
+description: Claims API and Temporal worker for travel-insurance claim agents, on AKS with workload identity
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
